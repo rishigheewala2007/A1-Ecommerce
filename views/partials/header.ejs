@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexShop | Premium E-Commerce Experience</title>
+  <!-- Main Custom CSS File -->
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Feather Icons for Beautiful UI icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header>
+    <div class="container navbar">
+      <a href="/" class="logo">APEXSHOP</a>
+      
+      <!-- Nav Links -->
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/shop">Shop</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <% if (locals.user && locals.user.role === 'admin') { %>
+          <li><a href="/admin/dashboard" style="color: var(--accent-secondary); font-weight: bold;">Admin Dashboard</a></li>
+        <% } %>
+      </ul>
+
+      <!-- Search and User Actions -->
+      <div class="nav-actions">
+        <!-- Search bar -->
+        <form action="/search" method="GET" class="search-form">
+          <input type="text" name="q" placeholder="Search products..." class="search-input" value="<%= locals.keyword || '' %>">
+          <button type="submit" class="search-icon-btn">
+            <i data-feather="search" style="width: 18px; height: 18px; color: var(--text-muted);"></i>
+          </button>
+        </form>
+
+        <% if (locals.user) { %>
+          <!-- User options if logged in -->
+          <a href="/cart" class="nav-btn" title="View Cart">
+            <i data-feather="shopping-cart" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+            Cart
+          </a>
+          <a href="/user/profile" class="nav-btn primary">
+            <i data-feather="user" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+            <%= locals.user.name.split(' ')[0] %>
+          </a>
+          <a href="/auth/logout" class="nav-btn" style="border-color: rgba(239,68,68,0.3); color: #ff6b6b;" title="Logout">
+            <i data-feather="log-out" style="width: 18px; height: 18px;"></i>
+          </a>
+        <% } else { %>
+          <!-- If not logged in -->
+          <a href="/auth/login" class="nav-btn">Login</a>
+          <a href="/auth/register" class="nav-btn primary">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <main style="min-height: 70vh;">
+    <div class="container" style="margin-top: 2rem;">

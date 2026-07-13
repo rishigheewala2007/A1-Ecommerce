@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+
+<div class="alerts-container">
+  <% if (locals.error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <% if (locals.success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-img-box">
+    <img src="<%= product.image %>" alt="<%= product.name %>" class="detail-img" onerror="this.src='/images/default-product.png'">
+  </div>
+
+  <div class="detail-info">
+    <span class="product-category" style="font-size: 0.95rem; margin-bottom: 1rem;"><%= product.category ? product.category.name : 'Uncategorized' %></span>
+    <h1 class="detail-title"><%= product.name %></h1>
+    
+    <div class="product-rating" style="font-size: 1.1rem; margin-bottom: 2rem;">
+      <i data-feather="star" style="fill: var(--warning); color: var(--warning); width: 18px; height: 18px; vertical-align: text-bottom;"></i>
+      <span><strong><%= product.rating.toFixed(1) %></strong> out of 5 stars (<%= product.numReviews %> customer reviews)</span>
+    </div>
+
+    <div class="detail-price">$<%= product.price.toFixed(2) %></div>
+
+    <% if (product.countInStock > 0) { %>
+      <div class="stock-badge stock-in">
+        <i data-feather="check-circle" style="width: 14px; height: 14px; margin-right: 5px;"></i>
+        In Stock (<%= product.countInStock %> items remaining)
+      </div>
+    <% } else { %>
+      <div class="stock-badge stock-out">
+        <i data-feather="x-circle" style="width: 14px; height: 14px; margin-right: 5px;"></i>
+        Out of Stock
+      </div>
+    <% } %>
+
+    <p class="detail-desc"><%= product.description %></p>
+
+    <% if (product.countInStock > 0) { %>
+      <form action="/cart/add" method="POST" style="margin-top: auto;">
+        <input type="hidden" name="productId" value="<%= product._id %>">
+        
+        <div class="qty-selector">
+          <label for="quantity" class="form-label" style="margin-bottom: 0;">Quantity</label>
+          <select name="quantity" id="quantity" class="form-select" style="width: 80px; padding: 0.5rem;">
+            <% for (let i = 1; i <= Math.min(product.countInStock, 10); i++) { %>
+              <option value="<%= i %>"><%= i %></option>
+            <% } %>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding: 1rem 2.5rem;">
+          <i data-feather="shopping-cart" style="width: 18px; height: 18px;"></i> Add to Shopping Cart
+        </button>
+      </form>
+    <% } else { %>
+      <button class="btn btn-secondary" style="opacity: 0.5; cursor: not-allowed;" disabled>
+        Sold Out
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<section class="reviews-section">
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;">
+    <div>
+      <h2 style="font-family: var(--font-heading); margin-bottom: 2rem;">Customer Reviews (<%= reviews ? reviews.length : 0 %>)</h2>
+      
+      <% if (reviews && reviews.length > 0) { %>
+        <% reviews.forEach(review => { %>
+          <div class="review-item">
+            <div class="review-header">
+              <span class="review-author"><%= review.name %></span>
+              <span class="review-date"><%= new Date(review.createdAt).toLocaleDateString() %></span>
+            </div>
+            <div class="product-rating" style="margin-bottom: 0.8rem;">
+              <% for (let r = 1; r <= 5; r++) { %>
+                <i data-feather="star" style="width: 12px; height: 12px; <%= r <= review.rating ? 'fill: var(--warning); color: var(--warning);' : 'color: var(--text-muted);' %>"></i>
+              <% } %>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.95rem;"><%= review.comment %></p>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color: var(--text-muted); font-style: italic;">No reviews yet. Be the first to review this product!</p>
+      <% } %>
+    </div>
+
+    <div>
+      <h2 style="font-family: var(--font-heading); margin-bottom: 2rem;">Write a Review</h2>
+      
+      <% if (locals.user) { %>
+        <form action="/product/<%= product._id %>/reviews" method="POST" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+          <div class="form-group">
+            <label class="form-label" for="rating">Rating</label>
+            <select name="rating" id="rating" class="form-select" required>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Good</option>
+              <option value="3">3 - Average</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="comment">Comment</label>
+            <textarea name="comment" id="comment" class="form-textarea" placeholder="Share your experience with this product..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+        </form>
+      <% } else { %>
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem; text-align: center;">
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">You must be logged in to leave a review.</p>
+          <a href="/auth/login" class="btn btn-secondary">Login to Account</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom: 0;">
+  <h2 style="font-family: var(--font-heading); margin-bottom: 2rem;">Related Products</h2>
+  <div class="grid-cols-4" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+    <% if (relatedProducts && relatedProducts.length > 0) { %>
+      <% relatedProducts.forEach(rel => { %>
+        <div class="product-card">
+          <div class="product-image-container" style="height: 180px;">
+            <a href="/product/<%= rel._id %>">
+              <img src="<%= rel.image %>" alt="<%= rel.name %>" class="product-image" onerror="this.src='/images/default-product.png'">
+            </a>
+          </div>
+          <div class="product-card-body">
+            <a href="/product/<%= rel._id %>">
+              <h3 class="product-title" style="font-size: 1rem; height: 40px; margin-bottom: 0.5rem;"><%= rel.name %></h3>
+            </a>
+            <div class="product-price-row">
+              <span class="product-price" style="font-size: 1.1rem;">$<%= rel.price.toFixed(2) %></span>
+              <a href="/product/<%= rel._id %>" class="card-btn" title="View Details">
+                <i data-feather="eye" style="width: 14px; height: 14px;"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p style="color: var(--text-muted); font-style: italic;">No related products found.</p>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

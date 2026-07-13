@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+
+<div class="auth-wrapper" style="padding: 2rem 0;">
+  <div class="auth-card" style="max-width: 540px;">
+    <h2 class="auth-title">Create Account</h2>
+
+    <!-- Error container -->
+    <% if (locals.errors && errors.length > 0) { %>
+      <div class="alerts-container">
+        <% errors.forEach(err => { %>
+          <div class="alert alert-danger"><%= err %></div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="register-name">Full Name</label>
+        <input type="text" name="name" id="register-name" class="form-input" placeholder="John Doe" value="<%= locals.formData ? formData.name : '' %>" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-email">Email Address</label>
+        <input type="email" name="email" id="register-email" class="form-input" placeholder="john@example.com" value="<%= locals.formData ? formData.email : '' %>" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-phone">Phone Number</label>
+        <input type="text" name="phone" id="register-phone" class="form-input" placeholder="+1 (555) 123-4567" value="<%= locals.formData ? formData.phone : '' %>">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-address">Shipping Address</label>
+        <input type="text" name="address" id="register-address" class="form-input" placeholder="123 Main St, City, Country" value="<%= locals.formData ? formData.address : '' %>">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 2rem;">
+        <label class="form-label" for="register-password">Password (Min 6 characters)</label>
+        <input type="password" name="password" id="register-password" class="form-input" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">Sign Up</button>
+    </form>
+
+    <div class="auth-redirect">
+      Already have an account? <a href="/auth/login">Login here</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

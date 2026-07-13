@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+
+<div style="max-width: 600px; margin: 6rem auto; text-align: center;">
+  <div style="background: rgba(239,68,68,0.1); width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--danger); margin-bottom: 2rem; border: 1px solid var(--danger);">
+    <i data-feather="alert-triangle" style="width: 36px; height: 36px;"></i>
+  </div>
+
+  <h1 style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px;">Page Not Found</h1>
+  <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; line-height: 1.6;">
+    <%= locals.message ? message : 'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.' %>
+  </p>
+
+  <div style="display: flex; gap: 1rem; justify-content: center;">
+    <a href="/" class="btn btn-primary">Go to Home</a>
+    <a href="/shop" class="btn btn-secondary">Browse Shop</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

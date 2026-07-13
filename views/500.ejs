@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+
+<div style="max-width: 800px; margin: 5rem auto; text-align: center;">
+  <div style="background: rgba(239, 68, 68, 0.1); width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--danger); margin-bottom: 2rem; border: 1px solid var(--danger);">
+    <i data-feather="settings" style="width: 36px; height: 36px;"></i>
+  </div>
+
+  <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px;">Server Error (<%= locals.statusCode || 500 %>)</h1>
+  <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; line-height: 1.6;">
+    <%= locals.message ? message : 'Something went wrong on our server. We are looking into the issue.' %>
+  </p>
+
+  <% if (locals.error && locals.error.stack) { %>
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); padding: 1.5rem; text-align: left; margin-bottom: 2.5rem; overflow-x: auto; font-family: monospace; font-size: 0.85rem; color: #ff8787;">
+      <h3 style="margin-bottom: 0.8rem; font-family: inherit;">Debug Information:</h3>
+      <pre style="font-family: inherit;"><%= error.stack %></pre>
+    </div>
+  <% } %>
+
+  <div style="display: flex; gap: 1rem; justify-content: center;">
+    <a href="/" class="btn btn-primary">Go to Home</a>
+    <a href="/contact" class="btn btn-secondary">Report Issue</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

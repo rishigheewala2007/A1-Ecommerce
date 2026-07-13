@@ -1,0 +1,106 @@
+<%- include('partials/header') %>
+
+<div style="margin-top: 2rem;">
+  <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">Shopping Cart</h1>
+  <p style="color: var(--text-muted); margin-bottom: 2rem;">Review your items and complete checkout</p>
+
+  <% if (locals.error) { %>
+    <div class="alerts-container">
+      <div class="alert alert-danger"><%= error %></div>
+    </div>
+  <% } %>
+
+  <% if (cartItems && cartItems.length > 0) { %>
+    <div class="cart-grid">
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem; height: fit-content; overflow-x: auto;">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% cartItems.forEach(item => { %>
+              <% if (item.product) { %>
+                <tr>
+                  <td>
+                    <div class="cart-item-info">
+                      <img src="<%= item.product.image %>" alt="<%= item.product.name %>" class="cart-item-img" onerror="this.src='/images/default-product.png'">
+                      <div>
+                        <a href="/product/<%= item.product._id %>" style="font-weight: 600; font-family: var(--font-heading);"><%= item.product.name %></a>
+                        <div style="font-size: 0.8rem; color: var(--accent-primary); text-transform: uppercase; margin-top: 0.2rem;">
+                          <%= item.product.category ? item.product.category.name : 'Product' %>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="font-weight: 500;">
+                    $<%= item.product.price.toFixed(2) %>
+                  </td>
+                  <td>
+                    <select class="form-select cart-qty-input" data-product-id="<%= item.product._id %>" style="width: 75px; padding: 0.4rem;">
+                      <% for (let q = 1; q <= Math.min(item.product.countInStock, 10); q++) { %>
+                        <option value="<%= q %>" <%= item.quantity === q ? 'selected' : '' %>><%= q %></option>
+                      <% } %>
+                    </select>
+                  </td>
+                  <td style="font-weight: 600; color: var(--text-main);">
+                    $<%= (item.product.price * item.quantity).toFixed(2) %>
+                  </td>
+                  <td>
+                    <form action="/cart/remove/<%= item.product._id %>" method="POST">
+                      <button type="submit" style="color: var(--danger); cursor: pointer; padding: 5px;" title="Remove item">
+                        <i data-feather="trash-2" style="width: 18px; height: 18px; vertical-align: middle;"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <% } %>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cart-summary-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.3rem;">Order Summary</h3>
+        
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>$<%= itemsPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Estimated Shipping</span>
+          <span><%= shippingPrice === 0 ? 'FREE' : '$' + shippingPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Estimated Taxes (10%)</span>
+          <span>$<%= taxPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row total" style="margin-top: 1rem; margin-bottom: 2rem;">
+          <span>Order Total</span>
+          <span style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">$<%= totalPrice.toFixed(2) %></span>
+        </div>
+
+        <a href="/checkout" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+          Proceed to Checkout <i data-feather="credit-card"></i>
+        </a>
+        <a href="/shop" class="btn btn-secondary" style="width: 100%; margin-top: 0.8rem; display: block; text-align: center;">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+  <% } else { %>
+    <div style="background: var(--bg-secondary); border: 1px dashed var(--border-glass); border-radius: var(--radius-md); padding: 5rem; text-align: center; color: var(--text-muted);">
+      <i data-feather="shopping-cart" style="width: 64px; height: 64px; margin-bottom: 1.5rem; opacity: 0.5; color: var(--accent-primary);"></i>
+      <h3>Your Cart is Empty</h3>
+      <p style="margin-top: 0.5rem; margin-bottom: 2rem;">Fill it with our premium-grade products now!</p>
+      <a href="/shop" class="btn btn-primary">Browse Catalogue</a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

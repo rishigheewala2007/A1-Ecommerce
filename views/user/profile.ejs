@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+
+<!-- Alerts -->
+<div class="alerts-container">
+  <% if (locals.errors && errors.length > 0) { %>
+    <% errors.forEach(err => { %>
+      <div class="alert alert-danger"><%= err %></div>
+    <% }) %>
+  <% } %>
+  <% if (locals.success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+</div>
+
+<div class="flex-between" style="margin-bottom: 3rem; align-items: flex-end;">
+  <div>
+    <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800;">My Account</h1>
+    <p style="color: var(--text-muted);">Manage your profile information and view your order history</p>
+  </div>
+  <% if (user.role === 'admin') { %>
+    <a href="/admin/dashboard" class="btn btn-secondary" style="border-color: var(--accent-secondary); color: var(--accent-secondary);">
+      <i data-feather="grid"></i> Go to Admin Panel
+    </a>
+  <% } %>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 4rem;">
+  <!-- Profile Update Form -->
+  <div>
+    <h2 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 1.5rem;">Profile Settings</h2>
+    
+    <form action="/user/profile" method="POST" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+      <div class="form-group">
+        <label class="form-label" for="profile-email">Email Address (Cannot change)</label>
+        <input type="email" id="profile-email" class="form-input" value="<%= user.email %>" style="opacity: 0.6; cursor: not-allowed;" disabled>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="profile-name">Full Name</label>
+        <input type="text" name="name" id="profile-name" class="form-input" value="<%= user.name %>" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="profile-phone">Phone Number</label>
+        <input type="text" name="phone" id="profile-phone" class="form-input" value="<%= user.phone %>">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="profile-address">Default Shipping Address</label>
+        <input type="text" name="address" id="profile-address" class="form-input" value="<%= user.address %>">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 2rem;">
+        <label class="form-label" for="profile-password">New Password (Leave blank to keep current)</label>
+        <input type="password" name="password" id="profile-password" class="form-input" placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+    </form>
+  </div>
+
+  <!-- Order History -->
+  <div>
+    <h2 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 1.5rem;">Order History</h2>
+
+    <% if (orders && orders.length > 0) { %>
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); overflow: hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach(order => { %>
+              <tr>
+                <td style="font-family: monospace; font-size: 0.85rem; color: var(--accent-primary);">
+                  #<%= order._id.toString().substring(18) %>
+                </td>
+                <td>
+                  <%= new Date(order.createdAt).toLocaleDateString() %>
+                </td>
+                <td style="font-weight: 600;">
+                  $<%= order.totalPrice.toFixed(2) %>
+                </td>
+                <td>
+                  <span class="badge badge-<%= order.orderStatus.toLowerCase() %>">
+                    <%= order.orderStatus %>
+                  </span>
+                </td>
+                <td>
+                  <a href="/order/<%= order._id %>" style="color: var(--accent-primary); font-weight: 600; display: inline-flex; align-items: center; gap: 0.2rem;">
+                    View <i data-feather="chevron-right" style="width: 14px; height: 14px;"></i>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% else { %>
+      <div style="background: var(--bg-secondary); border: 1px dashed var(--border-glass); border-radius: var(--radius-md); padding: 4rem; text-align: center; color: var(--text-muted);">
+        <i data-feather="shopping-bag" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.5;"></i>
+        <p>You haven't placed any orders yet.</p>
+        <a href="/shop" class="btn btn-secondary" style="margin-top: 1.5rem;">Start Shopping</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,205 @@
+const Product = require('../models/Product');
+const Category = require('../models/Category');
+const Review = require('../models/Review');
+
+const getHome = async (req, res, next) => {
+  try {
+    const categories = await Category.find({});
+    const products = await Product.find({}).populate('category').sort({ createdAt: -1 }).limit(8);
+    
+    res.render('home', {
+      categories,
+      products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getShop = async (req, res, next) => {
+  try {
+    const categories = await Category.find({});
+    
+    const query = {};
+    
+    if (req.query.category) {
+      const categoryDoc = await Category.findOne({ slug: req.query.category });
+      if (categoryDoc) {
+        query.category = categoryDoc._id;
+      }
+    }
+
+    if (req.query.search) {
+      query.name = { $regex: req.query.search, $options: 'i' };
+    }
+
+    if (req.query.minPrice || req.query.maxPrice) {
+      query.price = {};
+      if (req.query.minPrice) query.price.$gte = Number(req.query.minPrice);
+      if (req.query.maxPrice) query.price.$lte = Number(req.query.maxPrice);
+    }
+
+    const products = await Product.find(query).populate('category').sort({ createdAt: -1 });
+
+    if (req.originalUrl.startsWith('/api')) {
+      return res.json({ success: true, count: products.length, data: products });
+    }
+
+    res.render('shop', {
+      products,
+      categories,
+      selectedCategory: req.query.category || '',
+      searchKeyword: req.query.search || '',
+      minPrice: req.query.minPrice || '',
+      maxPrice: req.query.maxPrice || ''
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getProductDetails = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id).populate('category');
+    if (!product) {
+      if (req.originalUrl.startsWith('/api')) {
+        return res.status(404).json({ success: false, message: 'Product not found' });
+      }
+      return res.status(404).render('404', { message: 'Product not found' });
+    }
+
+    const reviews = await Review.find({ product: product._id }).populate('user', 'name').sort({ createdAt: -1 });
+
+    const relatedProducts = await Product.find({
+      category: product.category._id,
+      _id: { $ne: product._id }
+    }).limit(4);
+
+    if (req.originalUrl.startsWith('/api')) {
+      return res.json({ success: true, data: { product, reviews, relatedProducts } });
+    }
+
+    res.render('product-details', {
+      product,
+      reviews,
+      relatedProducts,
+      error: req.query.error || null,
+      success: req.query.success || null
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getProductsByCategory = async (req, res, next) => {
+  try {
+    const category = await Category.findOne({ slug: req.params.slug });
+    if (!category) {
+      return res.status(404).render('404', { message: 'Category not found' });
+    }
+
+    const products = await Product.find({ category: category._id }).populate('category');
+    const categories = await Category.find({});
+
+    res.render('category', {
+      category,
+      products,
+      categories
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const searchProducts = async (req, res, next) => {
+  try {
+    const keyword = req.query.q ? req.query.q.trim() : '';
+    let query = {};
+    
+    if (keyword) {
+      query = {
+        $or: [
+          { name: { $regex: keyword, $options: 'i' } },
+          { description: { $regex: keyword, $options: 'i' } }
+        ]
+      };
+    }
+
+    const products = await Product.find(query).populate('category');
+    const categories = await Category.find({});
+
+    res.render('search', {
+      products,
+      keyword,
+      categories
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const addProductReview = async (req, res, next) => {
+  const { rating, comment } = req.body;
+  const productId = req.params.id;
+
+  try {
+    const product = await Product.findById(productId);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+
+    const alreadyReviewed = await Review.findOne({
+      product: productId,
+      user: req.user._id
+    });
+
+    if (alreadyReviewed) {
+      if (req.originalUrl.startsWith('/api')) {
+        return res.status(400).json({ success: false, message: 'Product already reviewed' });
+      }
+      return res.redirect(`/product/${productId}?error=` + encodeURIComponent('You have already reviewed this product'));
+    }
+    const review = await Review.create({
+      product: productId,
+      user: req.user._id,
+      name: req.user.name,
+      rating: Number(rating),
+      comment
+    });
+
+
+    const reviews = await Review.find({ product: productId });
+    product.numReviews = reviews.length;
+    product.rating = reviews.reduce((acc, item) => item.rating + acc, 0) / reviews.length;
+
+    await product.save();
+
+    if (req.originalUrl.startsWith('/api')) {
+      return res.status(201).json({ success: true, message: 'Review added', data: review });
+    }
+
+    res.redirect(`/product/${productId}`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAbout = (req, res) => {
+  res.render('about');
+};
+
+const getContact = (req, res) => {
+  res.render('contact');
+};
+
+module.exports = {
+  getHome,
+  getShop,
+  getProductDetails,
+  getProductsByCategory,
+  searchProducts,
+  addProductReview,
+  getAbout,
+  getContact
+};

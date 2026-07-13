@@ -1,0 +1,117 @@
+<%- include('partials/header') %>
+
+<div style="margin-top: 2rem;">
+  <div style="margin-bottom: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+    <a href="/">Home</a> / <a href="/user/profile">My Account</a> / <span style="color: var(--accent-primary);">Order Details</span>
+  </div>
+
+  <div class="flex-between" style="margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800;">Order Details</h1>
+      <p style="color: var(--text-muted); margin-top: 0.2rem;">
+        Order ID: <span style="font-family: monospace; color: var(--accent-primary); font-weight: bold;">#<%= order._id %></span>
+      </p>
+    </div>
+    <div style="text-align: right; display: flex; gap: 1rem; align-items: center;">
+      <span class="badge badge-<%= order.orderStatus.toLowerCase() %>" style="font-size: 0.9rem; padding: 0.5rem 1.2rem;">
+        Status: <%= order.orderStatus %>
+      </span>
+    </div>
+  </div>
+
+  <div class="cart-grid" style="grid-template-columns: 2fr 1fr;">
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.2rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i data-feather="truck" style="color: var(--accent-primary);"></i> Shipping Information
+        </h3>
+        <p style="margin-bottom: 0.5rem;"><strong>Recipient Name:</strong> <%= order.user ? order.user.name : 'Customer' %></p>
+        <p style="margin-bottom: 0.5rem;"><strong>Contact Email:</strong> <%= order.user ? order.user.email : 'N/A' %></p>
+        <p>
+          <strong>Address:</strong> 
+          <%= order.shippingAddress.address %>, <%= order.shippingAddress.city %>, <%= order.shippingAddress.postalCode %>, <%= order.shippingAddress.country %>
+        </p>
+
+        <div style="margin-top: 1.5rem; padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); background: <%= order.isDelivered ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)' %>; border: 1px solid <%= order.isDelivered ? 'var(--success)' : 'var(--warning)' %>; color: <%= order.isDelivered ? '#a7f3d0' : '#fde68a' %>; font-size: 0.9rem; font-weight: 500;">
+          <% if (order.isDelivered) { %>
+            <i data-feather="check-circle" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+            Delivered on <%= new Date(order.deliveredAt).toLocaleString() %>
+          <% } else { %>
+            <i data-feather="clock" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+            Awaiting Fulfillment / In-Transit
+          <% } %>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.2rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i data-feather="credit-card" style="color: var(--accent-secondary);"></i> Payment Details
+        </h3>
+        <p><strong>Payment Method:</strong> <%= order.paymentMethod %></p>
+        
+        <div style="margin-top: 1.5rem; padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); background: <%= order.isPaid ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)' %>; border: 1px solid <%= order.isPaid ? 'var(--success)' : 'var(--danger)' %>; color: <%= order.isPaid ? '#a7f3d0' : '#fecaca' %>; font-size: 0.9rem; font-weight: 500;">
+          <% if (order.isPaid) { %>
+            <i data-feather="check-circle" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+            Paid on <%= new Date(order.paidAt).toLocaleString() %>
+          <% } else { %>
+            <i data-feather="alert-circle" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+            Unpaid / COD Pending
+          <% } %>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i data-feather="package" style="color: var(--success);"></i> Order Items
+        </h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <% order.orderItems.forEach(item => { %>
+            <div style="display: flex; align-items: center; gap: 1.5rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1.2rem;">
+              <img src="<%= item.image %>" alt="<%= item.name %>" style="width: 70px; height: 70px; object-fit: cover; border-radius: var(--radius-sm); background: var(--bg-primary);" onerror="this.src='/images/default-product.png'">
+              <div style="flex-grow: 1;">
+                <a href="/product/<%= item.product %>" style="font-weight: 600; font-size: 1.05rem;"><%= item.name %></a>
+                <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">
+                  $<%= item.price.toFixed(2) %> each
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-weight: 600;">$<%= (item.price * item.quantity).toFixed(2) %></div>
+                <small style="color: var(--text-muted);"><%= item.quantity %> units</small>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cart-summary-card" style="position: sticky; top: 100px;">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.2rem;">Billing Summary</h3>
+        
+        <div class="summary-row">
+          <span>Items Price</span>
+          <span>$<%= order.itemsPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping Fee</span>
+          <span>$<%= order.shippingPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Tax Amount</span>
+          <span>$<%= order.taxPrice.toFixed(2) %></span>
+        </div>
+        <div class="summary-row total" style="margin-top: 1rem;">
+          <span>Total Paid</span>
+          <span style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">$<%= order.totalPrice.toFixed(2) %></span>
+        </div>
+
+        <a href="/user/profile" class="btn btn-secondary" style="width: 100%; margin-top: 2rem; display: block; text-align: center;">
+          <i data-feather="arrow-left" style="width: 16px; height: 16px; vertical-align: middle;"></i> Back to Profile
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

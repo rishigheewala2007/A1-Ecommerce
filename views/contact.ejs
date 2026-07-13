@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+
+<div style="max-width: 900px; margin: 3rem auto;">
+  <div style="text-align: center; margin-bottom: 4rem;">
+    <span style="color: var(--accent-primary); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Support</span>
+    <h1 style="font-family: var(--font-heading); font-size: 2.8rem; font-weight: 800; margin-top: 0.5rem; letter-spacing: -1px;">Get In Touch</h1>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">Have questions about shipping, custom products, or refunds? Drop us a message.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 4rem;">
+    <!-- Contact Info Cards -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+        <h4 style="font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent-primary);">Support Email</h4>
+        <p style="font-size: 0.95rem; color: var(--text-muted);">support@apexshop.com</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem;">Response within 24 hours</p>
+      </div>
+
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 2rem;">
+        <h4 style="font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent-secondary);">Phone Helpline</h4>
+        <p style="font-size: 0.95rem; color: var(--text-muted);">+1 (555) 019-2834</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem;">Mon - Fri (9 AM - 5 PM PST)</p>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <form action="#" method="POST" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 3rem;" onsubmit="alert('Message sent successfully! Thank you.'); event.preventDefault();">
+      <div class="form-group">
+        <label class="form-label" for="contact-name">Name</label>
+        <input type="text" id="contact-name" class="form-input" placeholder="Your name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="contact-email">Email Address</label>
+        <input type="email" id="contact-email" class="form-input" placeholder="Your email address" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="contact-message">Message</label>
+        <textarea id="contact-message" class="form-textarea" placeholder="How can we help you?" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
